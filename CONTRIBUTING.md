@@ -15,6 +15,7 @@
 - Add version argument
 - Fix telemetry parsing
 - Update README
+- Run all tests before submitting a Pull Request.
 
 ## Pull Requests
 
