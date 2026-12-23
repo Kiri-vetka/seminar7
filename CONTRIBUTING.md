@@ -16,6 +16,7 @@
 - Fix telemetry parsing
 - Update README
 - Run all tests before submitting a Pull Request.
+- Keep pull requests small and focused.
 
 ## Pull Requests
 
