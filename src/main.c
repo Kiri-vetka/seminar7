@@ -10,7 +10,8 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (argc != 3) {
-        fprintf(stderr, "Usage: %s <oxygen-percent> <reactor-temp-c>\n", argv[0]);
+        fprintf(stderr,
+        "Usage: %s [--version] <oxygen-percent> <reactor-temp-c>\n", argv[0]);
         return 2;
     }
 
