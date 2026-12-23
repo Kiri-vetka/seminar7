@@ -42,9 +42,7 @@ jobs:
 
   tag:
     needs: verify
-    if: |
-      github.event_name == 'push' &&
-      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
+    if: startsWith(github.ref, 'refs/heads/release/')
     runs-on: ubuntu-24.04
 
     permissions:
@@ -68,9 +66,7 @@ jobs:
           
   deploy:
     needs: verify
-    if: |
-      github.event_name == 'push' &&
-      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
+    if: startsWith(github.ref, 'refs/heads/release/')
     runs-on: ubuntu-24.04
 
     permissions:
