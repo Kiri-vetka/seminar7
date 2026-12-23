@@ -36,6 +36,19 @@ jobs:
             artifacts/
             site/
 
+  tag:
+    needs: verify
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Show Pull Request information
+        run: |
+          echo "Pull Request #${{ github.event.pull_request.number }}"
+          echo "Title: ${{ github.event.pull_request.title }}"
+          echo "Source branch: ${{ github.event.pull_request.head.ref }}"
+          echo "Target branch: ${{ github.event.pull_request.base.ref }}"
+
   deploy:
     needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
