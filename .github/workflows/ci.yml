@@ -37,21 +37,33 @@ jobs:
             site/
 
   tag:
-    needs: verify
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
+  needs: verify
+  if: |
+    github.event_name == 'push' &&
+    (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
+  runs-on: ubuntu-24.04
 
-    steps:
-      - name: Show Pull Request information
-        run: |
-          echo "Pull Request #${{ github.event.pull_request.number }}"
-          echo "Title: ${{ github.event.pull_request.title }}"
-          echo "Source branch: ${{ github.event.pull_request.head.ref }}"
-          echo "Target branch: ${{ github.event.pull_request.base.ref }}"
+  permissions:
+    contents: write
 
+  steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Configure Git
+      run: |
+        git config user.name "github-actions"
+        git config user.email "github-actions@github.com"
+
+    - name: Create Git tag
+      run: |
+        TAG="v${{ github.run_number }}"
+        git tag "$TAG"
+        git push origin "$TAG"
   deploy:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: |
+    github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
     runs-on: ubuntu-24.04
     permissions:
       pages: write
