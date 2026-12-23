@@ -2,7 +2,9 @@ name: Mission Control
 
 on:
   push:
-    branches: [main]
+    branches: 
+      - main
+      - "release/**"
   pull_request:
     branches: [main]
 
@@ -36,53 +38,64 @@ jobs:
             artifacts/
             site/
 
+
+
   tag:
-  needs: verify
-  if: |
-    github.event_name == 'push' &&
-    (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
-  runs-on: ubuntu-24.04
-
-  permissions:
-    contents: write
-
-  steps:
-    - name: Checkout code
-      uses: actions/checkout@v6
-
-    - name: Configure Git
-      run: |
-        git config user.name "github-actions"
-        git config user.email "github-actions@github.com"
-
-    - name: Create Git tag
-      run: |
-        TAG="v${{ github.run_number }}"
-        git tag "$TAG"
-        git push origin "$TAG"
-  deploy:
     needs: verify
     if: |
-    github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
     runs-on: ubuntu-24.04
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+
+      - name: Create Git tag
+        run: |
+          TAG="v${{ github.run_number }}"
+          git tag "$TAG"
+          git push origin "$TAG"
+
+          
+deploy:
+    needs: verify
+    if: |
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
+    runs-on: ubuntu-24.04
+
     permissions:
       pages: write
       id-token: write
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - name: Download verified site
         uses: actions/download-artifact@v4
         with:
           name: mission-report
           path: release
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+
       - name: Upload page
         uses: actions/upload-pages-artifact@v4
         with:
           path: release/site
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
